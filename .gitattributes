@@ -1,0 +1,6 @@
+* text=auto
+*.wav binary
+*.bytes binary
+*.jpg binary
+*.mp4 binary
+*.pdf binary
