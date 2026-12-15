@@ -7,15 +7,17 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+#if EXTOSC
 using extOSC;
 using extOSC.Core;
+#endif
 
 namespace GesturalBoids
 {
     public class BoidPhoneInput : MonoBehaviour
     {
         public enum Protocol { ZigSimJson, OSC, Off }
-        public Protocol protocol = Protocol.ZigSimJson;
+        public Protocol protocol = Protocol.Off;
         public bool autoDetectProtocol = true;
         public bool useGyroFallback = true;
         public bool gyroInRadians = true;
@@ -64,7 +66,11 @@ namespace GesturalBoids
 
         void OnEnable()
         {
-            if (protocol == Protocol.Off) return;
+            if (protocol == Protocol.Off) { Status = "Phone input off"; return; }
+#if !EXTOSC
+            if (protocol == Protocol.OSC) { Status = "OSC requires extOSC. Select ZigSim JSON instead."; return; }
+            autoDetectProtocol = false;
+#endif
             RefreshAddresses();
             try
             {
@@ -110,12 +116,14 @@ namespace GesturalBoids
             OnDisable(); port = newPort; receiveError = null; OnEnable();
         }
 
+#if EXTOSC
         static float Number(OSCValue value)
         {
             if (value.Type == OSCValueType.Double) return (float)value.DoubleValue;
             if (value.Type == OSCValueType.Int) return value.IntValue;
             return value.Type == OSCValueType.Float ? value.FloatValue : 0;
         }
+#endif
 
         void ReceiveLoop()
         {
@@ -159,8 +167,13 @@ namespace GesturalBoids
                     if (!autoDetectProtocol && json != (protocol == Protocol.ZigSimJson)) { Status = "Protocol mismatch: " + LastPacketFormat; continue; }
                     if (!json)
                     {
+#if EXTOSC
                         if (packet.Length >= 8 && (packet[0] == '/' || packet[0] == '#')) ProcessOSC(OSCConverter.Unpack(packet), 0);
                         else Status = "Unknown UDP packet / check phone format";
+#else
+                        Status = "Select JSON in ZigSim or install extOSC.";
+#endif
+
                         continue;
                     }
                     LastAddress = "sensordata";
@@ -187,6 +200,7 @@ namespace GesturalBoids
             if (!Finite(value.sqrMagnitude)) return;
             Gyro = value; lastGyro = Time.unscaledTime;
         }
+#if EXTOSC
         void ProcessOSC(IOSCPacket packet, int depth)
         {
             if (depth > 16) return;
@@ -209,6 +223,7 @@ namespace GesturalBoids
             if (autoDetectProtocol && address.EndsWith("/" + sensor, StringComparison.OrdinalIgnoreCase)) return true;
             return System.Text.RegularExpressions.Regex.IsMatch(address, "^" + System.Text.RegularExpressions.Regex.Escape(pattern.ToLowerInvariant()).Replace("\\*", "[^/]*") + "$");
         }
+#endif
 
         void ReceiveAccel(Vector3 value)
         {

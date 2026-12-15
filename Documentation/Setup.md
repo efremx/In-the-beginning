@@ -4,19 +4,24 @@ Use Windows, Unity 6000.2.13f1 with the Built-in Render Pipeline, Git for Window
 
 ## Prepare the project
 
-Download or clone this repository. Before opening Unity, run the following from the project root in PowerShell.
+Download or clone this repository. The [Azure Kinect Examples integration by RF Solutions](https://rfilkov.com/product/azure-kinect-examples-unity/) is a separate paid Unity asset. Use your licensed copy. The Microsoft SDKs alone do not supply these Unity scripts.
+
+1. Import the integration into a Unity project or use an extracted copy with its Unity metadata. Locate the folder containing AzureKinectExamples and AzureKinectExamples.meta. The required subfolders are KinectScripts, Resources and SDK.
+2. Close Unity. Run the following from this repository's root in PowerShell, substituting that folder's path.
 
 ~~~powershell
-.\Tools\Setup.ps1
+.\Tools\Setup.ps1 -AssetsSource "D:\UnityIntegrations\Assets"
 ~~~
 
-The script fetches the Azure Kinect Examples integration and extOSC scripts from a pinned revision of [my earlier project](https://github.com/efremx/Boids-Kinect-OSC/tree/9778120a07a629e76af41ed0350183eed2addf16). It copies native files from the installed Body Tracking SDK tools directory and verifies 18 paths against the SHA-256 manifest. Allow several GB for these files. Existing files stay in place.
+If the integration is already in this project's Assets folder, run the script without arguments. Use -SdkTools to specify a custom SDK tools folder.
 
-For offline setup, supply an Assets folder containing the original AzureKinectExamples and extOSC folders with their Unity metadata. Use the second argument if the SDK is in a different location.
+The script works offline. It copies the integration, checks the two scene script identifiers, then copies and verifies 18 native runtime paths against the presentation station's SHA-256 manifest. Allow several GB. Existing files stay in place. The private Unity integration and local runtime files are ignored by Git.
 
-~~~powershell
-.\Tools\Setup.ps1 -AssetsSource "D:\Original\Assets" -SdkTools "C:\Program Files\Azure Kinect Body Tracking SDK\tools"
-~~~
+## Optional phone input
+
+The installation uses Kinect alone by default. For ZigSim, set BoidPhoneInput to ZigSimJson before pressing Play, enable phone orientation on the controller and send JSON over UDP to the computer on port 7777. JSON needs no OSC library.
+
+For ZigSim's binary OSC format, install [extOSC](https://github.com/Iam1337/extOSC), enable the EXTOSC scripting define for the target platform and select OSC on BoidPhoneInput. Keep the define off when the library is absent.
 
 ## Play
 

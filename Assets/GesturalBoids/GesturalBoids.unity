@@ -259,7 +259,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7323000d6d50b0642a5cc01fce642943, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GesturalBoids.BoidPhoneInput
-  protocol: 0
+  protocol: 2
   autoDetectProtocol: 1
   useGyroFallback: 1
   gyroInRadians: 1

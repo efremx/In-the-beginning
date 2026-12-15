@@ -27,4 +27,4 @@ In this work, the theater lets you watch yourself from a place you could never s
 
 An Azure Kinect follows the participant’s body in real time. The [flock](Assets/GesturalBoids/BirdRestorationEncounter.cs) moves around the chest and reacts to each gesture. The [stage](Assets/GesturalBoids/BoidPresentationStage.cs) holds a short history of the same movements so the figure and its shadow can fall out of step.
 
-Made in Unity for one participant. The film and report can be viewed without a sensor.
+Made in Unity for one participant. Live tracking requires the [separate Kinect integration and SDKs](Documentation/Setup.md). The film and report can be viewed without a sensor.
